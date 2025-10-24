@@ -24,7 +24,7 @@ class OdooClient:
         if not all([self.url, self.db, self.username, self.password]):
             raise ValueError("Odoo environment variables are not fully configured.")
         if not self.url.startswith("http://") and (not self.url.startswith("https://")):
-            self.url = f"http://{self.url}"
+            self.url = f"https://{self.url}"
 
     def _connect(self) -> None:
         """Establishes connection and authenticates with the Odoo server."""
