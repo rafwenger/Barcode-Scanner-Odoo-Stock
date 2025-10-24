@@ -2,6 +2,17 @@ import reflex as rx
 from app.states.scanner_state import ScannerState
 
 
+def location_row(location: rx.Var[dict]) -> rx.Component:
+    return rx.el.div(
+        rx.el.p(location["name"], class_name="text-base font-semibold text-gray-900"),
+        rx.el.p(
+            location["quantity"].to_string() + " units",
+            class_name="text-base font-medium text-gray-700",
+        ),
+        class_name="flex justify-between items-center py-2 px-4 rounded-md even:bg-gray-100",
+    )
+
+
 def product_card(product: rx.Var[dict]) -> rx.Component:
     """Displays the product information in a styled card."""
     return rx.el.div(
@@ -28,24 +39,25 @@ def product_card(product: rx.Var[dict]) -> rx.Component:
         ),
         rx.el.div(
             rx.el.div(
-                rx.el.p("Location", class_name="text-sm font-medium text-gray-500"),
                 rx.el.p(
-                    product["location"],
-                    class_name="text-base font-semibold text-gray-900",
-                ),
-                class_name="flex-1",
-            ),
-            rx.el.div(
-                rx.el.p(
-                    "Quantity on Hand", class_name="text-sm font-medium text-gray-500"
+                    "Total Quantity", class_name="text-sm font-medium text-gray-500"
                 ),
                 rx.el.p(
                     product["quantity"],
                     class_name="text-3xl font-bold text-sky-600 font-['Lora']",
                 ),
-                class_name="flex-1 text-right",
+                class_name="flex-1",
             ),
-            class_name="flex justify-between items-center bg-gray-50 p-4 rounded-lg",
+            class_name="flex justify-between items-center bg-gray-50 p-4 rounded-lg mb-4",
+        ),
+        rx.el.div(
+            rx.el.h4(
+                "Stock by Location",
+                class_name="text-md font-semibold text-gray-700 mb-2",
+            ),
+            rx.el.div(
+                rx.foreach(product["locations"], location_row), class_name="space-y-1"
+            ),
         ),
         class_name="w-full p-6 bg-white rounded-lg shadow-[0px_1px_3px_rgba(0,0,0,0.12)] border border-gray-200",
     )

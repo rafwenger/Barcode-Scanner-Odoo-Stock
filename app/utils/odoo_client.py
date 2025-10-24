@@ -4,11 +4,16 @@ import logging
 from typing import TypedDict, Optional, Any
 
 
+class LocationInfo(TypedDict):
+    name: str
+    quantity: int
+
+
 class ProductInfo(TypedDict):
     name: str
     sku: str
     quantity: int
-    location: str
+    locations: list[LocationInfo]
 
 
 class OdooClient:
@@ -88,20 +93,27 @@ class OdooClient:
         product = product_data[0]
         product_id = product["id"]
         quant_domain = [("product_id", "=", product_id), ("quantity", ">", 0)]
-        quant_fields = ["location_id"]
+        quant_fields = ["location_id", "quantity"]
         stock_quants = self._execute_kw(
-            "stock.quant",
-            "search_read",
-            [quant_domain],
-            {"fields": quant_fields, "limit": 1},
+            "stock.quant", "search_read", [quant_domain], {"fields": quant_fields}
         )
-        location_name = "N/A"
-        if stock_quants and stock_quants[0]["location_id"]:
-            location_id, display_name = stock_quants[0]["location_id"]
-            location_name = display_name.split("/")[-1].strip()
+        locations: list[LocationInfo] = []
+        if isinstance(stock_quants, list):
+            for quant in stock_quants:
+                if quant.get("location_id"):
+                    _, display_name = quant["location_id"]
+                    location_name = display_name.split("/")[-1].strip()
+                    locations.append(
+                        {
+                            "name": location_name,
+                            "quantity": int(quant.get("quantity", 0)),
+                        }
+                    )
+        if not locations:
+            locations.append({"name": "N/A", "quantity": 0})
         return {
             "name": product.get("name", "N/A"),
             "sku": product.get("default_code", "N/A"),
             "quantity": int(product.get("qty_available", 0)),
-            "location": location_name,
+            "locations": locations,
         }
